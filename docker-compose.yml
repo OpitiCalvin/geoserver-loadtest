@@ -1,0 +1,44 @@
+services:
+  locust-master:
+    build: .
+    container_name: locust-master
+    environment:
+      LOCUST_MODE: master
+      TARGET_HOST: http://host.docker.internal:8080
+      LOCUST_PORT: 8089
+    ports:
+      - "8089:8089"
+      - "5557:5557"
+      - "5558:5558"
+    volumes:
+      - ./config:/app/config
+
+  worker:
+    build: .
+    environment:
+      LOCUST_MODE: worker
+      MASTER_HOST: locust-master
+    depends_on:
+      - locust-master
+    volumes:
+      - ./config:/app/config
+
+  locust-exporter:
+    image: containersol/locust-exporter
+    ports:
+      - "9647:9647"
+    command:
+      - "--locust.uri=http://locust-master:8089"
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+

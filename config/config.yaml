@@ -1,0 +1,43 @@
+target:
+  host: "https://geoserver.opititechgeolabs.com"
+  timeout_seconds: 30
+  verify_ssl: true
+
+layers:
+  - name: "ecovigilant:ethekwini_rgba"
+    matrix_set: "EPSG:3857"
+    min_zoom: 14
+    max_zoom: 22
+    format: "image/png"
+
+scenario:
+  type: "cache_miss"
+  think_time_min: 0.2
+  think_time_max: 0.8
+
+spatial:
+  bbox:
+    minx: 2020000
+    miny: -4010000
+    maxx: 2150000
+    maxy: -3900000
+
+  hotspots:
+    - name: "Cape Town CBD"
+      weight: 0.6
+      bbox: 
+        minx: 2050000
+        miny: -3975000
+        maxx: 2060000
+        maxy: -3965000
+
+runtime:
+  workers: 4
+  log_level: INFO
+  locust_port: 8089
+
+deploy:
+  resources:
+    limits:
+    cpus: "4"
+    memory: 8G
